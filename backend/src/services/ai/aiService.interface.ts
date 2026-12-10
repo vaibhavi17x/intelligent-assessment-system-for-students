@@ -8,7 +8,7 @@
 export interface EvaluationRequest {
   studentAnswer: string;
   modelAnswer: string;
-  rubric: any; // Rubric structure
+  rubric: unknown; // Rubric structure
   assignmentInfo: {
     title: string;
     subject: string;

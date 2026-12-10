@@ -1,8 +1,15 @@
 import { Routes, Route } from 'react-router-dom';
 import { useAuth } from './contexts/useAuth';
-import Login from './pages/Login';
+import PortalSelection from './pages/PortalSelection';
+import StudentLogin from './pages/StudentLogin';
+import TeacherLogin from './pages/TeacherLogin';
+import AdminLogin from './pages/AdminLogin';
 import Register from './pages/Register';
-import Dashboard from './pages/Dashboard';
+import TeacherRegister from './pages/TeacherRegister';
+import AdminRegister from './pages/AdminRegister';
+import StudentDashboard from './pages/StudentDashboard';
+import TeacherDashboard from './pages/TeacherDashboard';
+import AdminDashboard from './pages/AdminDashboard';
 import ChangePassword from './pages/ChangePassword';
 import Profile from './pages/Profile';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -28,16 +35,46 @@ function App() {
 
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
+      {/* Portal Selection */}
+      <Route path="/" element={<PortalSelection />} />
+
+      {/* Login Portals */}
+      <Route path="/student/login" element={<StudentLogin />} />
+      <Route path="/teacher/login" element={<TeacherLogin />} />
+      <Route path="/admin/login" element={<AdminLogin />} />
+
+      {/* Registration Portals */}
       <Route path="/register" element={<Register />} />
+      <Route path="/teacher/register" element={<TeacherRegister />} />
+      <Route path="/admin/register" element={<AdminRegister />} />
+
+      {/* Role-Specific Dashboards */}
       <Route
-        path="/dashboard"
+        path="/student/dashboard"
         element={
-          <ProtectedRoute>
-            <Dashboard />
+          <ProtectedRoute requiredRoles={['STUDENT']}>
+            <StudentDashboard />
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/teacher/dashboard"
+        element={
+          <ProtectedRoute requiredRoles={['TEACHER']}>
+            <TeacherDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/dashboard"
+        element={
+          <ProtectedRoute requiredRoles={['ADMIN']}>
+            <AdminDashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Shared Pages */}
       <Route
         path="/change-password"
         element={
@@ -54,14 +91,19 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      {/* Legacy route for backward compatibility */}
+      <Route path="/login" element={<PortalSelection />} />
       <Route
-        path="/"
+        path="/dashboard"
         element={
           <ProtectedRoute>
-            <Dashboard />
+            <StudentDashboard />
           </ProtectedRoute>
         }
       />
+
+      {/* Catch-all */}
       <Route
         path="*"
         element={
@@ -71,7 +113,7 @@ function App() {
                 Intelligent Assessment System
               </Typography>
               <Typography variant="body1" color="text.secondary">
-                Milestone 2: Authentication & Authorization
+                Three-Portal Authentication System
               </Typography>
               <Box sx={{ mt: 4 }}>
                 <Typography variant="h6" gutterBottom>
@@ -94,6 +136,9 @@ function App() {
                 </Typography>
                 <Typography variant="body2">
                   Authorization: Role-based access control - Implemented
+                </Typography>
+                <Typography variant="body2">
+                  Three-Portal System: Student, Teacher, Admin - Implemented
                 </Typography>
               </Box>
             </Box>

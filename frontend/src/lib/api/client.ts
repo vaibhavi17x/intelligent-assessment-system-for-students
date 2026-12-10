@@ -46,9 +46,9 @@ apiClient.interceptors.response.use(
       
       // Normalize error response format for easier error message extraction
       if (error.response.data) {
-        const data = error.response.data as any;
+        const data = error.response.data as unknown;
         // If error has nested error object, flatten it
-        if (data.error && typeof data.error === 'object' && !Array.isArray(data.error)) {
+        if (data && typeof data === 'object' && 'error' in data && typeof data.error === 'object' && !Array.isArray(data.error)) {
           // Keep as is - the frontend already handles this format
         }
       }

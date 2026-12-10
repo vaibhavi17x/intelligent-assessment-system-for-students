@@ -9,15 +9,19 @@ import { logger } from '../lib/logger';
 import {
   registerSchema,
   loginSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
   type RegisterInput,
   type LoginInput,
+  type ForgotPasswordInput,
+  type ResetPasswordInput,
 } from '../validation/authValidation';
 
 const router = Router();
 
 /**
  * POST /api/v1/auth/register
- * Register a new student account
+ * Register a new user account (supports STUDENT, TEACHER, ADMIN roles)
  */
 router.post(
   '/register',
@@ -27,6 +31,7 @@ router.post(
 
       logger.authEvent('Registration attempt', {
         email: body.email,
+        role: body.role || 'STUDENT',
       });
 
       const existingUser = await prisma.user.findUnique({
@@ -49,7 +54,7 @@ router.post(
           password: hashedPassword,
           firstName: body.firstName,
           lastName: body.lastName,
-          role: 'STUDENT',
+          role: body.role || 'STUDENT',
           isActive: true,
         },
         select: {
@@ -66,6 +71,7 @@ router.post(
       logger.authEvent('User registered successfully', {
         userId: user.id,
         email: user.email,
+        role: user.role,
       });
 
       res.status(201).json({
@@ -108,6 +114,7 @@ router.post(
 
       logger.authEvent('Login attempt', {
         email: body.email,
+        portal: body.portal,
       });
 
       const user = await prisma.user.findUnique({
@@ -139,6 +146,21 @@ router.post(
         );
       }
 
+      // Validate portal if provided
+      if (body.portal && body.portal !== user.role) {
+        logger.authEvent('Login failed - portal role mismatch', {
+          email: body.email,
+          userRole: user.role,
+          requestedPortal: body.portal,
+        });
+
+        throw new AppError(
+          ErrorType.AUTHORIZATION_ERROR,
+          'Invalid credentials',
+          401
+        );
+      }
+
       const token = authService.generateToken({
         id: user.id,
         email: user.email,
@@ -148,6 +170,7 @@ router.post(
       logger.authEvent('User logged in successfully', {
         userId: user.id,
         email: user.email,
+        role: user.role,
       });
 
       res.status(200).json({
@@ -254,6 +277,65 @@ router.get(
         success: true,
         data: { user },
       });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+/**
+ * POST /api/v1/auth/forgot-password
+ * Initiate password reset (placeholder - requires email service)
+ */
+router.post(
+  '/forgot-password',
+  async (req: Request, _res: Response, next: NextFunction) => {
+    try {
+      const body: ForgotPasswordInput = forgotPasswordSchema.parse(req.body);
+
+      const user = await prisma.user.findUnique({
+        where: { email: body.email },
+      });
+
+      // Always return success to prevent email enumeration
+      // In production, this would send an email with a reset token
+      logger.authEvent('Password reset requested', {
+        email: body.email,
+        userExists: !!user,
+      });
+
+      _res.status(200).json({
+        success: true,
+        data: {
+          message: 'If an account exists with this email, a password reset link will be sent.',
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+/**
+ * POST /api/v1/auth/reset-password
+ * Reset password with token (placeholder - requires token storage)
+ */
+router.post(
+  '/reset-password',
+  async (req: Request, _res: Response, next: NextFunction) => {
+    try {
+      const body: ResetPasswordInput = resetPasswordSchema.parse(req.body);
+
+      // In production, this would validate the token and update the password
+      logger.authEvent('Password reset attempted', {
+        token: body.token.substring(0, 10) + '...',
+      });
+
+      throw new AppError(
+        ErrorType.BUSINESS_RULE_ERROR,
+        'Password reset functionality requires email service configuration',
+        501
+      );
     } catch (error) {
       next(error);
     }

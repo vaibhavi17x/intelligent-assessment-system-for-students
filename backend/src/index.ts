@@ -10,6 +10,7 @@ import { logger } from './lib/logger';
 import { prisma } from './lib/database';
 import authRoutes from './routes/authRoutes';
 import userRoutes from './routes/userRoutes';
+import adminRoutes from './routes/adminRoutes';
 
 // Load environment variables
 dotenv.config();
@@ -47,6 +48,7 @@ app.get('/health', (_req, res) => {
 // API routes
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', userRoutes);
+app.use('/api/v1/admin', adminRoutes);
 // app.use('/api/v1/subjects', subjectRoutes);
 // app.use('/api/v1/assessments', assessmentRoutes);
 // app.use('/api/v1/assignments', assignmentRoutes);

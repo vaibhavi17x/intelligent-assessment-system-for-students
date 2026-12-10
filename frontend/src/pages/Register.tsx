@@ -70,7 +70,7 @@ const Register: React.FC = () => {
       });
     } catch (err: unknown) {
       const message = axios.isAxiosError<{ error?: { message?: string } }>(err)
-        ? err.response?.data?.error?.message || err.response?.data?.message
+        ? err.response?.data?.error?.message || (err.response?.data as { message?: string })?.message
         : undefined;
       setError(message || 'Registration failed');
     } finally {

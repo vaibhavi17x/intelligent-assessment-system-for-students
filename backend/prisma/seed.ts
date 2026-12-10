@@ -122,13 +122,57 @@ async function main() {
   }
 
   console.log('Creating users...');
-  const hashedPassword = await bcrypt.hash('Test1234', 10);
+
+  // Create development demo accounts
+  const demoPassword = 'StudentDemo@123';
+  const hashedDemoPassword = await bcrypt.hash(demoPassword, 10);
+
+  // Create Student Demo Account
+  const studentDemo = await prisma.user.create({
+    data: {
+      email: 'student.demo@example.test',
+      password: hashedDemoPassword,
+      firstName: 'Student',
+      lastName: 'Demo',
+      role: 'STUDENT',
+    },
+  });
+
+  // Create Teacher Demo Account
+  const teacherDemo = await prisma.user.create({
+    data: {
+      email: 'teacher.demo@example.test',
+      password: hashedDemoPassword,
+      firstName: 'Teacher',
+      lastName: 'Demo',
+      role: 'TEACHER',
+    },
+  });
+
+  // Create Admin Demo Account
+  const adminDemo = await prisma.user.create({
+    data: {
+      email: 'admin.demo@example.test',
+      password: hashedDemoPassword,
+      firstName: 'Admin',
+      lastName: 'Demo',
+      role: 'ADMIN',
+    },
+  });
+
+  console.log('Demo accounts created:');
+  console.log('  Student: student.demo@example.test / StudentDemo@123');
+  console.log('  Teacher: teacher.demo@example.test / StudentDemo@123');
+  console.log('  Admin: admin.demo@example.test / StudentDemo@123');
+
+  // Create additional test accounts with Test1234 password
+  const testPassword = await bcrypt.hash('Test1234', 10);
 
   // Create Admin
   const admin = await prisma.user.create({
     data: {
       email: 'admin@example.com',
-      password: hashedPassword,
+      password: testPassword,
       firstName: 'Admin',
       lastName: 'User',
       role: 'ADMIN',
@@ -139,7 +183,7 @@ async function main() {
   const teacher1 = await prisma.user.create({
     data: {
       email: 'teacher1@example.com',
-      password: hashedPassword,
+      password: testPassword,
       firstName: 'John',
       lastName: 'Smith',
       role: 'TEACHER',
@@ -149,7 +193,7 @@ async function main() {
   const teacher2 = await prisma.user.create({
     data: {
       email: 'teacher2@example.com',
-      password: hashedPassword,
+      password: testPassword,
       firstName: 'Jane',
       lastName: 'Doe',
       role: 'TEACHER',
@@ -160,7 +204,7 @@ async function main() {
   const student1 = await prisma.user.create({
     data: {
       email: 'student1@example.com',
-      password: hashedPassword,
+      password: testPassword,
       firstName: 'Alice',
       lastName: 'Johnson',
       role: 'STUDENT',
@@ -170,7 +214,7 @@ async function main() {
   const student2 = await prisma.user.create({
     data: {
       email: 'student2@example.com',
-      password: hashedPassword,
+      password: testPassword,
       firstName: 'Bob',
       lastName: 'Williams',
       role: 'STUDENT',
@@ -180,7 +224,7 @@ async function main() {
   const student3 = await prisma.user.create({
     data: {
       email: 'student3@example.com',
-      password: hashedPassword,
+      password: testPassword,
       firstName: 'Charlie',
       lastName: 'Brown',
       role: 'STUDENT',
@@ -483,7 +527,7 @@ async function main() {
 
   console.log('Database seed completed successfully!');
   console.log('\nCreated entities:');
-  console.log(`- Users: 6 (1 admin, 2 teachers, 3 students)`);
+  console.log(`- Users: 9 (3 demo accounts, 1 admin, 2 teachers, 3 students)`);
   console.log(`- Subjects: 3`);
   console.log(`- Topics: 4`);
   console.log(`- Questions: 4`);

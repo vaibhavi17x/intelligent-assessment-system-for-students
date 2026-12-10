@@ -28,11 +28,17 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requiredRoles
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to="/" state={{ from: location }} replace />;
   }
 
   if (requiredRoles.length > 0 && user && !requiredRoles.includes(user.role)) {
-    return <Navigate to="/dashboard" replace />;
+    // Redirect to appropriate dashboard based on user's role
+    const roleToPath: Record<string, string> = {
+      STUDENT: '/student/dashboard',
+      TEACHER: '/teacher/dashboard',
+      ADMIN: '/admin/dashboard',
+    };
+    return <Navigate to={roleToPath[user.role] || '/'} replace />;
   }
 
   return <>{children}</>;

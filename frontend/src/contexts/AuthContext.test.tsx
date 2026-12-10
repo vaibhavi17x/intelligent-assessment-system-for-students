@@ -1,10 +1,11 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
+import { vi } from 'vitest';
 import { AuthProvider } from './AuthContext';
 import { useAuth } from './useAuth';
 import { authApi } from '../lib/api/auth';
 import { ReactNode } from 'react';
 
-jest.mock('../lib/api/auth');
+vi.mock('../lib/api/auth');
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <AuthProvider>{children}</AuthProvider>
@@ -13,17 +14,20 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 describe('AuthContext', () => {
   beforeEach(() => {
     localStorage.clear();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('initial state', () => {
-    it('should start with no user and loading true', () => {
+    it('should start with no user and loading true', async () => {
       const { result } = renderHook(() => useAuth(), { wrapper });
 
       expect(result.current.user).toBeNull();
       expect(result.current.token).toBeNull();
       expect(result.current.isAuthenticated).toBe(false);
-      expect(result.current.isLoading).toBe(true);
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
     });
 
     it('should load user from token on mount', async () => {
@@ -38,7 +42,7 @@ describe('AuthContext', () => {
         createdAt: '2024-01-01T00:00:00.000Z',
       };
 
-      (authApi.getCurrentUser as jest.Mock).mockResolvedValue({ user: mockUser });
+      (authApi.getCurrentUser as any).mockResolvedValue({ user: mockUser });
 
       const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -53,7 +57,7 @@ describe('AuthContext', () => {
 
     it('should clear invalid token on mount', async () => {
       localStorage.setItem('authToken', 'invalid-token');
-      (authApi.getCurrentUser as jest.Mock).mockRejectedValue(new Error('Invalid token'));
+      (authApi.getCurrentUser as any).mockRejectedValue(new Error('Invalid token'));
 
       const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -79,7 +83,7 @@ describe('AuthContext', () => {
         createdAt: '2024-01-01T00:00:00.000Z',
       };
 
-      (authApi.login as jest.Mock).mockResolvedValue({
+      (authApi.login as any).mockResolvedValue({
         token: 'new-token',
         user: mockUser,
       });
@@ -106,7 +110,7 @@ describe('AuthContext', () => {
 
   describe('register', () => {
     it('should register without setting user', async () => {
-      (authApi.register as jest.Mock).mockResolvedValue({
+      (authApi.register as any).mockResolvedValue({
         user: {
           id: 'user-1',
           email: 'test@example.com',
@@ -153,8 +157,8 @@ describe('AuthContext', () => {
         createdAt: '2024-01-01T00:00:00.000Z',
       };
 
-      (authApi.getCurrentUser as jest.Mock).mockResolvedValue({ user: mockUser });
-      (authApi.logout as jest.Mock).mockResolvedValue({ message: 'Logout successful' });
+      (authApi.getCurrentUser as any).mockResolvedValue({ user: mockUser });
+      (authApi.logout as any).mockResolvedValue({ message: 'Logout successful' });
 
       const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -184,8 +188,8 @@ describe('AuthContext', () => {
         createdAt: '2024-01-01T00:00:00.000Z',
       };
 
-      (authApi.getCurrentUser as jest.Mock).mockResolvedValue({ user: mockUser });
-      (authApi.logout as jest.Mock).mockRejectedValue(new Error('Network error'));
+      (authApi.getCurrentUser as any).mockResolvedValue({ user: mockUser });
+      (authApi.logout as any).mockRejectedValue(new Error('Network error'));
 
       const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -206,7 +210,7 @@ describe('AuthContext', () => {
 
   describe('changePassword', () => {
     it('should change password successfully', async () => {
-      (authApi.changePassword as jest.Mock).mockResolvedValue({
+      (authApi.changePassword as any).mockResolvedValue({
         message: 'Password changed successfully',
       });
 
@@ -242,7 +246,7 @@ describe('AuthContext', () => {
         createdAt: '2024-01-01T00:00:00.000Z',
       };
 
-      (authApi.updateProfile as jest.Mock).mockResolvedValue({ user: updatedUser });
+      (authApi.updateProfile as any).mockResolvedValue({ user: updatedUser });
 
       const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -271,7 +275,7 @@ describe('AuthContext', () => {
       };
 
       localStorage.setItem('authToken', 'test-token');
-      (authApi.getCurrentUser as jest.Mock).mockResolvedValue({ user: mockUser });
+      (authApi.getCurrentUser as any).mockResolvedValue({ user: mockUser });
 
       const { result } = renderHook(() => useAuth(), { wrapper });
 

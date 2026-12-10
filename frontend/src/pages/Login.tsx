@@ -31,7 +31,7 @@ const Login: React.FC = () => {
       navigate('/dashboard');
     } catch (err: unknown) {
       const message = axios.isAxiosError<{ error?: { message?: string } }>(err)
-        ? err.response?.data?.error?.message || err.response?.data?.message
+        ? err.response?.data?.error?.message || (err.response?.data as { message?: string })?.message
         : undefined;
       setError(message || 'Login failed');
     } finally {

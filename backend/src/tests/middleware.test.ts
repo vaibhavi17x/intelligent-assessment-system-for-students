@@ -1,9 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
-import { AppError, ErrorType } from '../middleware/errorHandler';
+import { ErrorType } from '../middleware/errorHandler';
 import { authenticate, optionalAuth, AuthRequest } from '../middleware/auth';
 import { notFoundHandler } from '../middleware/notFoundHandler';
 import { requireRole, requireAllRoles } from '../middleware/authorization';
-import { logger } from '../lib/logger';
 import jwt from 'jsonwebtoken';
 
 jest.mock('../lib/logger');
@@ -238,7 +237,6 @@ describe('Authorization Middleware', () => {
 describe('Error Handler Middleware', () => {
   let mockRequest: Partial<Request>;
   let mockResponse: Partial<Response>;
-  let mockNext: NextFunction;
 
   beforeEach(() => {
     mockRequest = {
@@ -249,7 +247,6 @@ describe('Error Handler Middleware', () => {
       status: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis(),
     };
-    mockNext = jest.fn();
     jest.clearAllMocks();
   });
 

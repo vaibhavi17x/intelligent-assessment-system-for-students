@@ -25,6 +25,7 @@ export const registerSchema = z.object({
     .min(1, 'Last name is required')
     .max(100, 'Last name is too long')
     .trim(),
+  role: z.enum(['STUDENT', 'TEACHER', 'ADMIN']).optional(),
 });
 
 export const loginSchema = z.object({
@@ -34,6 +35,7 @@ export const loginSchema = z.object({
     .min(1, 'Email is required')
     .transform((val) => val.toLowerCase().trim()),
   password: z.string().min(1, 'Password is required'),
+  portal: z.enum(['STUDENT', 'TEACHER', 'ADMIN']).optional(),
 });
 
 export const changePasswordSchema = z.object({

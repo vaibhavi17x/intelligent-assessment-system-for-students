@@ -21,11 +21,13 @@ export interface RegisterData {
   password: string;
   firstName: string;
   lastName: string;
+  role?: 'STUDENT' | 'TEACHER' | 'ADMIN';
 }
 
 export interface LoginData {
   email: string;
   password: string;
+  portal?: 'STUDENT' | 'TEACHER' | 'ADMIN';
 }
 
 export interface ChangePasswordData {
